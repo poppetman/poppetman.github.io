@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Echarts练习</title>
+	<link rel="stylesheet" type="text/css" href="bootstrap.min.css">
+</head>
+<body>
+<div class="container" style="margin-top:80px;">
+	<div class="row">
+		<div style="width: 200px;margin-bottom: 50px;">
+			<form class="from-horizontal">
+				<input id="place-input" type="text" class="form-control" placeholder="请输入地址" name="">
+				<button type="button" id="search-btn" class="btn btn-success" style="margin-top:20px;">查询</button>
+			</form>
+		</div>
+		<div>
+			<div id="main" style="height: 200px;width: 200px">
+				
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script src="echarts.min.js" type="text/javascript"></script>
+<script src="jquery-3.3.1.min.js" type="text/javascript"></script>
+<script src="china.js" type="text/javascript"></script>
+<script type="text/javascript" charset="utf-8" async defer>
+	var token="b9UXWjZ9Gm9OiZiqBIfWxxBxOt2Cs7XT";
+	var url="https://api.map.baidu.com/geocoding/v3/?output=json&ak=" + 
+	token + '&address=';
+	var ePlaceInput = $('#place-input');
+	var eSearchBtn = $('#search-btn');
+	var myChart = echarts.init(document.getElementById('main'),'dark');
+
+	var chartData = [];
+
+	eSearchBtn.click(function() {
+		var place = ePlaceInput.val();
+		if (place) {
+			$.getJSON( url + place + '&callback=?', function(res) {
+				var loc;
+				if (res.status === 0){
+					loc = res.result.location;
+					chartData.push({
+						name: name,
+						value: [loc.lng, loc.lat]
+					})
+					drawMap(place);
+				}else{
+					alert("百度没有找到位置信息");
+				}
+			});
+		}
+	});
+	function drawMap(name){
+
+		var option = {
+			backgroundColor: '#404a59',
+			title: {
+				text: '地址搜索',
+				left: 'center',
+				textStyle: {
+					color: '#fff'
+				}
+			},
+			tooltip: {
+				trigger: 'item'
+			},
+			toolbox: {
+				show: true,
+				feature: {
+					saveAsImage: {
+						show: true
+					}
+				}
+			},
+			geo: {
+				map: 'china',
+				label: {
+					emphasis: {
+						show: false
+					}
+				}
+			},
+			roam: true,
+			itemStyle: {
+				normal: {
+					areaColor: '#323c48',
+					borderColor: '#111'
+				},
+				emphasis: {
+					areaColor: '#2a333d'
+				}
+			},
+			series: [{
+				name: '地址',
+				type: 'scatter',
+				coordinateSystem: 'geo',
+				data: chartData,
+				symbolSize: function(val) {
+					return 10;
+				},
+			}]
+		};	
+		myChart.setOption(option);
+	};
+</script>
+</body>
+</html>
